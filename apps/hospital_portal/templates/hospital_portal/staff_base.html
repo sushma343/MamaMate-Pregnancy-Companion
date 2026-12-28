@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block page_title %}Hospital Portal{% endblock %} · MamaMate</title>
+
+    {% include "components/theme.html" %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="staff-shell min-h-screen font-body text-[#3b1e2f]">
+
+<header class="staff-header">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <a href="{% url 'hospital-dashboard' %}" class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e1315b] to-[#a02145] text-white shadow-[0_10px_22px_-12px_rgba(198,45,86,0.85)]">
+                <i data-lucide="hospital" class="h-5 w-5"></i>
+            </span>
+            <span>
+                <span class="block font-heading text-lg font-extrabold leading-none text-[#3b1e2f]">MamaMate</span>
+                <span class="mt-1 block text-xs text-[#8c7480]">Hospital Staff</span>
+            </span>
+        </a>
+
+        <nav class="flex flex-wrap items-center gap-1 text-sm">
+            {% if request.user.role == "doctor" %}
+                <a href="{% url 'doctor-dashboard' %}"
+                   class="rounded-xl px-3 py-2 font-medium transition {% if request.resolver_match.url_name == 'doctor-dashboard' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">My Patients</a>
+            {% else %}
+                <a href="{% url 'hospital-dashboard' %}"
+                   class="rounded-xl px-3 py-2 font-medium transition {% if request.resolver_match.url_name == 'hospital-dashboard' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">Search Mothers</a>
+            {% endif %}
+
+            {% if request.user.is_hospital_admin %}
+                <a href="{% url 'hospital-staff-approvals' %}"
+                   class="rounded-xl px-3 py-2 font-medium transition {% if request.resolver_match.url_name == 'hospital-staff-approvals' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+                    Staff Approvals
+                    {% if pending_count %}
+                        <span class="ml-1 rounded-full bg-[#c62d56] px-2 py-0.5 text-xs text-white">{{ pending_count }}</span>
+                    {% endif %}
+                </a>
+            {% endif %}
+
+            <span class="mx-1 hidden h-5 w-px bg-[#f0dee2] sm:block"></span>
+            <span class="hidden px-3 py-2 text-[#8c7480] sm:block">
+                {{ request.user.username }} <span class="text-xs uppercase tracking-wide text-[#b39aa4]">· {{ request.user.get_role_display }}</span>
+            </span>
+            <a href="{% url 'logout' %}" class="rounded-xl px-3 py-2 font-medium text-[#b23a52] transition hover:bg-[#fff1f4]">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-6 py-8">
+    {% if messages %}
+        <div class="mb-4 space-y-2">
+            {% for message in messages %}
+                <div class="rounded-2xl border px-4 py-2.5 text-sm {% if message.tags == 'success' %}border-[#f4dfbf] bg-[#fff7ec] text-[#8a5a22]{% else %}border-[#f5c9d2] bg-[#fff1f4] text-[#9c2548]{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <div class="page-animation">
+        {% block dashboard_content %}{% endblock %}
+    </div>
+</main>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    if (window.lucide) { lucide.createIcons(); }
+</script>
+</body>
+</html>

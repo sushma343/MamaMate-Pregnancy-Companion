@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MamaMate{% endblock %}</title>
+
+    {% include "components/theme.html" %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-[#fff8f6] font-body text-[#3b1e2f]">
+    <div class="page-animation">
+        {% with page=request.resolver_match.url_name %}
+        {% if page != "login" and page != "register" and page != "landing" %}
+        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {% endif %}
+            {% if messages %}
+                <div class="mx-auto mb-4 max-w-3xl space-y-2">
+                    {% for message in messages %}
+                        <div class="rounded-2xl border border-[#f0dee2] bg-[#fffdfc] px-4 py-3 text-sm text-[#3b1e2f] shadow-sm">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+        {% if page != "login" and page != "register" and page != "landing" %}
+        </main>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        if (window.lucide) { lucide.createIcons(); }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

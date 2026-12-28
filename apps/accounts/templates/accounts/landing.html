@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}MamaMate | Pregnancy care, held gently{% endblock %}
+
+{% block content %}
+<div class="lp-page">
+
+    <header class="lp-header">
+        <div class="lp-wrap lp-header-inner">
+            <a href="{% url 'landing' %}" class="lp-brand">
+                <span class="lp-brand-mark">
+                    <i data-lucide="heart-pulse" class="h-5 w-5"></i>
+                </span>
+                <span>
+                    <span class="lp-brand-name">MamaMate</span>
+                    <span class="lp-brand-sub">Pregnancy care companion</span>
+                </span>
+            </a>
+
+            <nav class="lp-nav" aria-label="Main navigation">
+                <a href="#features">Features</a>
+                <a href="#assistant">Ask MamaMate</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="#portals">For hospitals</a>
+            </nav>
+
+            <div class="lp-header-actions">
+                <details class="lp-menu">
+                    <summary class="mm-btn mm-btn-ghost">
+                        Login <i data-lucide="chevron-down" class="lp-caret h-4 w-4"></i>
+                    </summary>
+                    <div class="lp-menu-panel">
+                        <a href="{% url 'login' %}" class="lp-menu-item">
+                            <span class="lp-menu-icon"><i data-lucide="heart" class="h-4 w-4"></i></span>
+                            <span>
+                                <span class="lp-menu-title">Mother login</span>
+                                <span class="lp-menu-desc">Continue to your care dashboard</span>
+                            </span>
+                        </a>
+                        <a href="{% url 'staff-login' %}" class="lp-menu-item">
+                            <span class="lp-menu-icon"><i data-lucide="hospital" class="h-4 w-4"></i></span>
+                            <span>
+                                <span class="lp-menu-title">Hospital login</span>
+                                <span class="lp-menu-desc">For doctors and data entry staff</span>
+                            </span>
+                        </a>
+                    </div>
+                </details>
+
+                <details class="lp-menu">
+                    <summary class="mm-btn mm-btn-primary">
+                        Get started <i data-lucide="chevron-down" class="lp-caret h-4 w-4"></i>
+                    </summary>
+                    <div class="lp-menu-panel">
+                        <a href="{% url 'register-page' %}" class="lp-menu-item">
+                            <span class="lp-menu-icon"><i data-lucide="heart" class="h-4 w-4"></i></span>
+                            <span>
+                                <span class="lp-menu-title">Mother registration</span>
+                                <span class="lp-menu-desc">Create a free account</span>
+                            </span>
+                        </a>
+                        <a href="{% url 'staff-register' %}" class="lp-menu-item">
+                            <span class="lp-menu-icon"><i data-lucide="hospital" class="h-4 w-4"></i></span>
+                            <span>
+                                <span class="lp-menu-title">Hospital registration</span>
+                                <span class="lp-menu-desc">Register as hospital staff</span>
+                            </span>
+                        </a>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="lp-wrap lp-hero">
+        <div class="lp-hero-copy">
+            <span class="lp-eyebrow">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+                Pregnancy care, held gently
+            </span>
+            <h1>
+                Every week,<br>
+                <span class="lp-highlight">held gently.</span>
+            </h1>
+            <p>
+                MamaMate brings your health records, week-by-week tracking, daily wellness,
+                mood check-ins, and doctor support into one calm, private app. And when a
+                question comes up, our caring assistant is right here on this page.
+            </p>
+            <div class="lp-hero-actions">
+                <a href="{% url 'register-page' %}" class="mm-btn mm-btn-primary mm-btn-lg">
+                    Create free account <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+                <a href="#assistant" class="mm-btn mm-btn-ghost mm-btn-lg">
+                    <i data-lucide="bot" class="h-4 w-4"></i> Ask MamaMate
+                </a>
+            </div>
+            <ul class="lp-trust">
+                <li><i data-lucide="shield-check"></i> Private health records</li>
+                <li><i data-lucide="stethoscope"></i> Connected to your hospital</li>
+                <li><i data-lucide="heart-handshake"></i> Gentle, grounded guidance</li>
+            </ul>
+        </div>
+
+        <div class="lp-hero-visual">
+            <div class="lp-hero-blob" aria-hidden="true"></div>
+
+            <div class="lp-art-frame">
+                <img src="{% static 'images/hero-mother.svg' %}"
+                     alt="An expectant mother resting her hand on her belly, surrounded by soft leaves and warm light">
+            </div>
+
+            <div class="lp-orb-card">
+                <div class="lp-orb">
+                    <strong>24</strong>
+                    <small>weeks</small>
+                </div>
+                <div>
+                    <span class="lp-orb-label">Sample preview</span>
+                    <span class="lp-orb-title">Second trimester</span>
+                    <span class="lp-orb-text">Your week at a glance</span>
+                </div>
+            </div>
+
+            <div class="lp-float lp-float-a">
+                <i data-lucide="baby"></i>
+                <span>Baby growth, week by week</span>
+            </div>
+            <div class="lp-float lp-float-b">
+                <i data-lucide="heart"></i>
+                <span>Daily check-ins that feel easy</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- First-page chatbot -->
+    <section id="assistant" class="lp-wrap lp-assistant-section">
+        <div class="lp-chat-grid">
+            <div>
+                <span class="lp-kicker">Ask MamaMate</span>
+                <h2 class="lp-section-title">A gentle answer,<br>right on this page.</h2>
+                <p class="lp-section-lead">
+                    Wondering what to eat, how much water to drink, or when to call your
+                    doctor? Start a chat below. You do not need an account to try it.
+                </p>
+
+                <ul class="lp-helper-list">
+                    <li>
+                        <span class="lp-helper-dot"><i data-lucide="check"></i></span>
+                        <span>Simple answers about food, rest, movement, and warning signs.</span>
+                    </li>
+                    <li>
+                        <span class="lp-helper-dot"><i data-lucide="check"></i></span>
+                        <span>Gentle guidance in everyday language, not medical jargon.</span>
+                    </li>
+                    <li>
+                        <span class="lp-helper-dot"><i data-lucide="check"></i></span>
+                        <span>No account needed, and questions on this page are not saved.</span>
+                    </li>
+                </ul>
+
+                <p class="lp-helper-note">
+                    <i data-lucide="shield-alert"></i>
+                    <span>MamaMate gives general health information. It is not a doctor.
+                        For personal advice or urgent symptoms, contact your care team.</span>
+                </p>
+            </div>
+
+            <div class="lp-chat-card" aria-label="Chat with MamaMate">
+                <div class="lp-chat-head">
+                    <div class="lp-chat-person">
+                        <span class="lp-chat-avatar"><i data-lucide="sparkles"></i></span>
+                        <div>
+                            <span class="lp-chat-name">MamaMate Assistant</span>
+                            <span class="lp-chat-status"><i></i> Here to help, day or night</span>
+                        </div>
+                    </div>
+                    <span class="lp-chat-badge">Assistant</span>
+                </div>
+
+                <div id="chatLog" class="lp-chat-log" role="log" aria-live="polite" aria-label="Chat messages">
+                    <div class="lp-msg">
+                        <span class="lp-msg-avatar" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+                        <div class="lp-msg-bubble">Hi, I'm MamaMate. Ask me a general question about pregnancy, food, rest, or warning signs. How can I help today?</div>
+                    </div>
+                </div>
+
+                <div class="lp-chat-suggestions" aria-label="Suggested questions">
+                    <button type="button" class="lp-chip" data-chat-prompt="What should I eat this week?">What should I eat?</button>
+                    <button type="button" class="lp-chip" data-chat-prompt="Is walking safe in pregnancy?">Is walking safe?</button>
+                    <button type="button" class="lp-chip" data-chat-prompt="How much water do I need?">How much water?</button>
+                    <button type="button" class="lp-chip" data-chat-prompt="When should I call my doctor?">When to call the doctor?</button>
+                </div>
+
+                <form id="chatForm" class="lp-chat-form" method="post" action="{% url 'public-chat' %}">
+                    {% csrf_token %}
+                    <label for="chatInput" class="sr-only">Your question for MamaMate</label>
+                    <input id="chatInput" name="message" type="text" maxlength="500"
+                           placeholder="Ask a question..." autocomplete="off" required>
+                    <button id="chatSend" type="submit" class="lp-chat-send" aria-label="Send question">
+                        <i data-lucide="send"></i>
+                    </button>
+                </form>
+                <p class="lp-chat-footnote">
+                    General information only, not a diagnosis. In an emergency, contact your doctor or hospital right away.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="lp-section lp-section-cream">
+        <div class="lp-wrap">
+            <div>
+                <span class="lp-kicker">Everything you need</span>
+                <h2 class="lp-section-title">Care for every stage</h2>
+                <p class="lp-section-lead">
+                    All your tools in one calm place. No clutter, no confusion.
+                </p>
+            </div>
+
+            <div class="lp-feature-grid">
+                <div class="lp-feature">
+                    <span class="lp-icon-tile is-berry"><i data-lucide="scan-heart"></i></span>
+                    <h3>Health profile</h3>
+                    <p>Pregnancy details, allergies, conditions, diet, and blood group in one record.</p>
+                </div>
+                <div class="lp-feature">
+                    <span class="lp-icon-tile is-gold"><i data-lucide="baby"></i></span>
+                    <h3>Pregnancy dashboard &amp; tracker</h3>
+                    <p>Week-by-week growth, care checklist, check-ins, medicine doses, and doctor questions.</p>
+                </div>
+                <div class="lp-feature">
+                    <span class="lp-icon-tile is-plum"><i data-lucide="bot"></i></span>
+                    <h3>Wellness assistant</h3>
+                    <p>Answers based on trusted health knowledge, checked against your allergies and conditions.</p>
+                </div>
+                <div class="lp-feature">
+                    <span class="lp-icon-tile is-gold"><i data-lucide="file-text"></i></span>
+                    <h3>Health report insights</h3>
+                    <p>Upload a lab PDF to get a plain summary, flagged values, and follow-up questions.</p>
+                </div>
+                <div class="lp-feature">
+                    <span class="lp-icon-tile is-berry"><i data-lucide="brain"></i></span>
+                    <h3>Mood &amp; wellbeing</h3>
+                    <p>Daily mood check-ins, stress and anxiety tests, and simple personal insights.</p>
+                </div>
+                <div class="lp-feature">
+                    <span class="lp-icon-tile is-plum"><i data-lucide="stethoscope"></i></span>
+                    <h3>Hospital &amp; doctor connect</h3>
+                    <p>Share records with your care team, see visit notes, and chat with your doctor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="lp-section">
+        <div class="lp-wrap">
+            <div>
+                <span class="lp-kicker">How MamaMate works</span>
+                <h2 class="lp-section-title">Simple from day one</h2>
+            </div>
+            <div class="lp-steps">
+                <div class="lp-step">
+                    <span class="lp-step-num">01</span>
+                    <h3>Create your account</h3>
+                    <p>Sign up as a mother, or register your hospital staff account.</p>
+                </div>
+                <div class="lp-step">
+                    <span class="lp-step-num">02</span>
+                    <h3>Complete your profile</h3>
+                    <p>Add your pregnancy dates, health history, and preferences.</p>
+                </div>
+                <div class="lp-step">
+                    <span class="lp-step-num">03</span>
+                    <h3>Track your days</h3>
+                    <p>Check in, log medicines, upload reports, and follow your daily plan.</p>
+                </div>
+                <div class="lp-step">
+                    <span class="lp-step-num">04</span>
+                    <h3>Get support</h3>
+                    <p>Ask MamaMate, share questions with your doctor, and stay connected.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portals -->
+    <section id="portals" class="lp-section lp-section-cream">
+        <div class="lp-wrap">
+            <div>
+                <span class="lp-kicker">Two doors, one care team</span>
+                <h2 class="lp-section-title">Start from where you are</h2>
+                <p class="lp-section-lead">
+                    Mothers and hospital staff each get their own space, with shared records
+                    that keep care joined up.
+                </p>
+            </div>
+
+            <div class="lp-portals">
+                <div class="lp-portal">
+                    <span class="lp-icon-tile is-berry"><i data-lucide="heart"></i></span>
+                    <h3>For mothers</h3>
+                    <p>
+                        Follow your pregnancy week by week, keep notes in one place, and
+                        reach your care team when you need them.
+                    </p>
+                    <div class="lp-portal-actions">
+                        <a href="{% url 'register-page' %}" class="mm-btn mm-btn-primary">
+                            Create account <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                        </a>
+                        <a href="{% url 'login' %}" class="mm-btn mm-btn-ghost">Mother login</a>
+                    </div>
+                </div>
+
+                <div class="lp-portal is-staff">
+                    <span class="lp-icon-tile is-gold"><i data-lucide="hospital"></i></span>
+                    <h3>For hospitals</h3>
+                    <p>
+                        Doctors and data entry staff can search mothers, record visits,
+                        review flags, and keep care notes together in one place.
+                    </p>
+                    <div class="lp-portal-actions">
+                        <a href="{% url 'staff-login' %}" class="mm-btn bg-[#f3c98b] text-[#3b1e2f] hover:bg-[#f8d9ad]">
+                            Hospital login <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                        </a>
+                        <a href="{% url 'staff-register' %}" class="mm-btn mm-btn-ghost">Staff registration</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="lp-wrap" style="padding-top: 12px;">
+        <div class="lp-cta">
+            <span class="lp-kicker">Start today</span>
+            <h2>A calmer pregnancy journey starts with MamaMate.</h2>
+            <p>
+                Built for mothers in Nepal and beyond, with your care team in the loop.
+            </p>
+            <div class="lp-hero-actions">
+                <a href="{% url 'register-page' %}" class="mm-btn mm-btn-light mm-btn-lg">
+                    Create free account <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+                <a href="{% url 'login' %}" class="mm-btn mm-btn-outline-light mm-btn-lg">
+                    Sign in
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="lp-footer">
+        <div class="lp-wrap lp-footer-inner">
+            <a href="{% url 'landing' %}" class="lp-brand">
+                <span class="lp-brand-mark" style="width:34px;height:34px;border-radius:11px;">
+                    <i data-lucide="heart-pulse" class="h-4 w-4"></i>
+                </span>
+                <span class="lp-brand-name" style="font-size:1.1rem;">MamaMate</span>
+            </a>
+            <p>&copy; 2026 MamaMate. All rights reserved.</p>
+            <div class="lp-footer-links">
+                <a href="#assistant">Ask MamaMate</a>
+                <a href="{% url 'login' %}">Mother login</a>
+                <a href="{% url 'staff-login' %}">Hospital login</a>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/landing-chat.js' %}"></script>
+{% endblock %}

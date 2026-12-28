@@ -1,0 +1,50 @@
+<header class="border-b border-[#f0dee2] bg-[#fffdfc]/85 px-5 py-4 backdrop-blur sm:px-8">
+    <div class="flex items-center justify-between gap-4">
+        <div class="min-w-0">
+            <h1 class="truncate font-heading text-2xl font-bold text-[#3b1e2f] sm:text-[28px]">
+                {{ header_title|default:"Dashboard" }}
+            </h1>
+            <p class="mt-1 truncate text-sm text-[#8c7480]">
+                {{ header_subtitle|default:"Welcome back to MamaMate" }}
+            </p>
+        </div>
+
+        <div class="relative">
+            <button id="profileBtn" type="button"
+                    class="flex items-center gap-3 rounded-full border border-[#f0dee2] bg-[#fffdfc] py-1.5 pl-2 pr-4 transition hover:border-[#eab9c6] hover:bg-[#fff1f4]">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#e1315b] to-[#a02145] text-sm font-semibold text-white">
+                    {{ request.user.username|first|upper }}
+                </span>
+                <span class="hidden text-left sm:block">
+                    <span class="block text-sm font-semibold leading-tight text-[#3b1e2f]">{{ request.user.first_name|default:request.user.username }}</span>
+                    <span class="block text-xs text-[#8c7480]">Mother Account</span>
+                </span>
+                <i data-lucide="chevron-down" class="hidden h-4 w-4 text-[#8c7480] sm:block"></i>
+            </button>
+
+            <div id="profileMenu"
+                 class="absolute right-0 top-full z-50 mt-2 hidden w-64 overflow-hidden rounded-2xl border border-[#f0dee2] bg-[#fffdfc] shadow-xl">
+                <div class="border-b border-[#f0dee2] px-4 py-3">
+                    <p class="text-sm font-semibold text-[#3b1e2f]">{{ request.user.first_name|default:request.user.username }}</p>
+                    <p class="truncate text-xs text-[#8c7480]">{{ request.user.email }}</p>
+                </div>
+                <div class="p-1.5">
+                    <a href="{% url 'health-profile' %}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]">
+                        <i data-lucide="user-round" class="h-4 w-4"></i> My Profile
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard
+                    </a>
+                </div>
+                <div class="border-t border-[#f0dee2] p-1.5">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-[#b23a52] hover:bg-[#fff1f4]">
+                            <i data-lucide="log-out" class="h-4 w-4"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

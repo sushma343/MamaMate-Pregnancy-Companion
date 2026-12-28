@@ -1,0 +1,33 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Edit note | MamaMate{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <span class="lp-kicker">Private note</span>
+    <h1 class="mt-2 font-heading text-3xl font-extrabold text-[#3b1e2f]">Edit your note</h1>
+    <p class="mt-2 text-sm leading-6 text-[#8c7480]">
+        Only you can see this note. It is never shared with other mothers.
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="mt-6 space-y-4 rounded-3xl border border-[#f0dee2] bg-[#fffdfc] p-6 shadow-soft">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <p class="rounded-xl border border-[#f5c9d2] bg-[#fff1f4] p-3 text-sm text-[#9c2548]">{{ form.non_field_errors|striptags }}</p>
+        {% endif %}
+        <div class="mm-field">
+            <label for="{{ form.note.id_for_label }}">Your note</label>
+            {{ form.note }}
+            {% if form.note.errors %}<p class="mt-1 text-xs text-[#b23a52]">{{ form.note.errors|striptags }}</p>{% endif %}
+        </div>
+        <div class="mm-field">
+            <label for="{{ form.image.id_for_label }}">Photo (optional)</label>
+            {{ form.image }}
+            {% if checkin.image %}<p class="mt-1 text-xs text-[#8c7480]">A photo is already saved. Choose a new file to replace it.</p>{% endif %}
+            {% if form.image.errors %}<p class="mt-1 text-xs text-[#b23a52]">{{ form.image.errors|striptags }}</p>{% endif %}
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="mm-btn mm-btn-primary">Save changes</button>
+            <a href="{% url 'tracker' %}" class="mm-btn mm-btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

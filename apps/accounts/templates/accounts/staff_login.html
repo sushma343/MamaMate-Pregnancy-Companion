@@ -1,0 +1,47 @@
+{% extends "base_auth.html" %}
+{% block title %}Hospital staff login | MamaMate{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card-single" style="max-width:480px;">
+        <a href="{% url 'landing' %}" class="lp-brand">
+            <span class="lp-brand-mark">
+                <i data-lucide="hospital" class="h-5 w-5"></i>
+            </span>
+            <span>
+                <span class="lp-brand-name">MamaMate</span>
+                <span class="lp-brand-sub">Hospital portal</span>
+            </span>
+        </a>
+
+        <span class="auth-kicker" style="display:block;margin-top:26px;">Hospital portal</span>
+        <h1 class="auth-title">Hospital staff login</h1>
+        <p class="auth-sub">For doctors and data entry operators.</p>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="mm-field">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" required autocomplete="username" placeholder="Enter your username">
+            </div>
+            <div class="mm-field">
+                <label for="password">Password</label>
+                <div class="relative">
+                    <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="pr-12!">
+                    <button type="button" data-password-toggle="password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8c7480] hover:bg-[#fff1f4]" aria-label="Show or hide password">
+                        <i data-lucide="eye" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="mm-btn mm-btn-primary auth-btn">Log in</button>
+        </form>
+
+        <p class="auth-alt">
+            New staff member? <a href="{% url 'staff-register' %}">Register here</a>
+        </p>
+        <div class="auth-divider">
+            Are you a mother? <a href="{% url 'login' %}">Use the mother login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

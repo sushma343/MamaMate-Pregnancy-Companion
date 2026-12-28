@@ -1,0 +1,181 @@
+{% extends "dashboard_base.html" %}
+{% load static %}
+{% block title %}Ask MamaMate{% endblock %}
+{% block content %}
+
+<div class="ask-layout">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <span class="lp-kicker">Your private assistant</span>
+            <h1 class="mt-2 font-heading text-3xl font-extrabold text-[#3b1e2f] sm:text-4xl">Ask MamaMate</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-[#8c7480]">
+                Ask about nutrition, symptoms, or self-care. Answers use trusted health
+                sources and, when relevant, your own uploaded medical reports.
+            </p>
+        </div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-[#f0dee2] bg-[#fffdfc] px-3 py-1.5 text-xs font-semibold text-[#8c7480]">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5 text-[#c62d56]"></i>
+            Private to your account
+        </span>
+    </div>
+
+    <div class="ask-card">
+        <div class="flex items-center gap-3 border-b border-[#f0dee2] bg-gradient-to-r from-[#fff1f4] to-[#fff9f2] px-5 py-4 sm:px-6">
+            <span class="lp-chat-avatar"><i data-lucide="sparkles"></i></span>
+            <div>
+                <p class="font-heading text-base font-bold text-[#3b1e2f]">MamaMate Assistant</p>
+                <p class="text-xs text-[#8c7480]">General guidance, checked against your health profile</p>
+            </div>
+        </div>
+
+        <div class="space-y-5 bg-[#fffdfc] p-5 sm:p-6">
+            {% if answer %}
+                <div class="rounded-2xl border border-[#f0dee2] bg-[#fff8f9] p-5">
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#c62d56]">MamaMate's answer</span>
+                        <span class="rounded-full border border-[#f0dee2] bg-[#fffdfc] px-2.5 py-1 text-[10px] font-semibold text-[#8c7480]">Just now</span>
+                    </div>
+
+                    {% if answer_flags %}
+                        <div class="mb-4 rounded-xl border border-[#f5c9d2] bg-[#fff1f4] p-4">
+                            <p class="mb-1 flex items-center gap-2 text-sm font-semibold text-[#9c2548]">
+                                <i data-lucide="shield-alert" class="h-4 w-4"></i>
+                                Please double check before following this
+                            </p>
+                            <p class="text-sm leading-6 text-[#7c203d]">
+                                This answer mentions something related to your recorded allerg{{ answer_flags|length|pluralize:"y,ies" }}
+                                ({% for flag in answer_flags %}{{ flag.allergen }}{% if not forloop.last %}, {% endif %}{% endfor %}).
+                                Please check with your doctor or pharmacist before trying anything suggested here.
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    <p class="ask-bubble text-[15px] leading-7 text-[#3b1e2f]">{{ answer.summary }}</p>
+
+                    {% if answer.key_points %}
+                        <ul class="mt-4 space-y-2.5">
+                            {% for point in answer.key_points %}
+                                <li class="flex items-start gap-2.5 text-sm leading-6 text-[#6d4a5c]">
+                                    <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#e1315b]"></span>
+                                    <span class="ask-bubble">{{ point }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% if answer.sources_used %}
+                        <div class="mt-5 border-t border-[#f0dee2] pt-4">
+                            <h3 class="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#8c7480]">
+                                <i data-lucide="book-open" class="h-3.5 w-3.5 text-[#c62d56]"></i>
+                                Trusted medical sources
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                {% for source in answer.sources_used %}
+                                    {% if source.url %}
+                                        <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1.5 rounded-full border border-[#f4cdd7] bg-[#fff1f4] px-3 py-1.5 text-xs font-medium text-[#9c2548] transition hover:bg-[#ffe4e9]">
+                                            {{ source.name }} <i data-lucide="external-link" class="h-3 w-3"></i>
+                                        </a>
+                                    {% else %}
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-[#f4cdd7] bg-[#fff1f4] px-3 py-1.5 text-xs font-medium text-[#9c2548]">{{ source.name }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="rounded-2xl border border-dashed border-[#f0c6d1] bg-[#fff8f9] p-6 text-center">
+                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#e1315b] to-[#a02145] text-white">
+                        <i data-lucide="bot" class="h-5 w-5"></i>
+                    </span>
+                    <p class="mt-3 font-heading text-lg font-bold text-[#3b1e2f]">What would you like to know?</p>
+                    <p class="mx-auto mt-1 max-w-md text-sm leading-6 text-[#8c7480]">
+                        Ask about food, sleep, symptoms, or your reports. For personal medical
+                        advice, your doctor is always the best next step.
+                    </p>
+                </div>
+            {% endif %}
+
+            <form method="post" class="flex items-end gap-2">
+                {% csrf_token %}
+                <div class="min-w-0 flex-1">{{ form.query }}</div>
+                <button type="submit" class="mm-btn mm-btn-primary px-5 py-3">
+                    Ask <i data-lucide="send" class="h-4 w-4"></i>
+                </button>
+            </form>
+            {% if form.query.errors %}
+                <p class="text-xs text-[#b23a52]">{{ form.query.errors|striptags }}</p>
+            {% endif %}
+            <p class="flex items-start gap-2 text-xs leading-5 text-[#b39aa4]">
+                <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+                <span>MamaMate gives general health information, not a diagnosis. In an emergency, contact your doctor or hospital right away.</span>
+            </p>
+        </div>
+    </div>
+
+    <div>
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="font-heading text-lg font-bold text-[#3b1e2f]">Past questions</h2>
+            {% if history %}<span class="text-xs text-[#8c7480]">Last {{ history|length }}</span>{% endif %}
+        </div>
+
+        <div class="space-y-3">
+            {% for rec in history %}
+                <div class="rounded-2xl border border-[#f0dee2] bg-[#fffdfc] p-5 shadow-sm">
+                    <div class="mb-2 flex flex-wrap items-start justify-between gap-2">
+                        <p class="text-sm font-semibold text-[#9c2548]">"{{ rec.query }}"</p>
+                        <span class="whitespace-nowrap text-xs text-[#b39aa4]">{{ rec.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+
+                    {% if rec.safety_flags %}
+                        <p class="mb-2 flex items-center gap-1.5 text-xs text-[#b23a52]">
+                            <i data-lucide="shield-alert" class="h-3.5 w-3.5"></i>
+                            Mentions something related to your recorded allergies. Double check before following.
+                        </p>
+                    {% endif %}
+
+                    {% if rec.structured_response %}
+                        <p class="ask-bubble text-sm leading-6 text-[#6d4a5c]">{{ rec.structured_response.summary }}</p>
+
+                        {% if rec.structured_response.key_points %}
+                            <ul class="mt-2.5 space-y-1.5">
+                                {% for point in rec.structured_response.key_points %}
+                                    <li class="flex items-start gap-2 text-xs leading-5 text-[#8c7480]">
+                                        <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#e1315b]"></span>
+                                        <span class="ask-bubble">{{ point }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        {% if rec.structured_response.sources_used %}
+                            <div class="mt-3 border-t border-[#f0dee2] pt-3">
+                                <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#b39aa4]">Sources</p>
+                                <div class="flex flex-wrap gap-2">
+                                    {% for source in rec.structured_response.sources_used %}
+                                        {% if source.url %}
+                                            <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer"
+                                               class="inline-flex items-center gap-1 rounded-full border border-[#f4cdd7] bg-[#fff1f4] px-2.5 py-1 text-[11px] font-medium text-[#9c2548] hover:bg-[#ffe4e9]">
+                                                {{ source.name }} <i data-lucide="external-link" class="h-2.5 w-2.5"></i>
+                                            </a>
+                                        {% else %}
+                                            <span class="inline-flex items-center rounded-full border border-[#f4cdd7] bg-[#fff1f4] px-2.5 py-1 text-[11px] font-medium text-[#9c2548]">{{ source.name }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="ask-bubble text-sm leading-6 text-[#6d4a5c]">{{ rec.response_text }}</p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="rounded-2xl border border-dashed border-[#f0c6d1] bg-[#fffdfc] px-5 py-8 text-center">
+                    <p class="text-sm text-[#8c7480]">No questions asked yet. Your past questions will appear here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

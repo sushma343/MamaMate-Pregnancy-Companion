@@ -1,0 +1,152 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Today's Wellness Plan{% endblock %}
+{% block content %}
+
+<div class="mb-8">
+    <p class="text-xs font-medium uppercase tracking-wide text-rose-400 mb-1">
+        {% now "l, F j" %}
+    </p>
+    <h1 class="text-3xl font-bold text-gray-900">
+        Today's Wellness Plan
+    </h1>
+    <p class="text-gray-500 mt-2 text-sm max-w-xl">
+        Chosen for your current stage of pregnancy, and filtered to avoid anything
+        matching your recorded allergies, conditions, or dietary preference.
+    </p>
+</div>
+
+{% if plan.personalized_text %}
+<div class="relative bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-6 mb-8 overflow-hidden">
+    <div class="absolute top-0 right-0 w-24 h-24 bg-amber-200/30 rounded-full -mr-8 -mt-8"></div>
+
+    <div class="relative flex items-start gap-3">
+        <div class="shrink-0 w-9 h-9 rounded-full bg-amber-400 flex items-center justify-center text-white">
+            ☀️
+        </div>
+
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 mb-1">
+                A note for you today
+            </p>
+
+            <p class="text-gray-700 whitespace-pre-wrap">
+                {{ plan.personalized_text }}
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid lg:grid-cols-2 gap-6">
+
+    <!-- Nutrition -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="font-semibold text-emerald-700 text-lg mb-4">
+            🥗 Nutrition
+        </h2>
+
+        <div class="space-y-4">
+            {% for tip in plan.nutrition_tips.all %}
+                <div class="border-l-4 border-emerald-400 pl-4">
+                    <p class="text-gray-700">
+                        {{ tip.text }}
+                    </p>
+
+                    {% if tip.source_name %}
+                        <p class="text-xs text-gray-400 mt-2">
+                            Source: {{ tip.source_name }}
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-sm text-gray-400">
+                    No nutrition recommendations today.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Mental -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="font-semibold text-violet-700 text-lg mb-4">
+            🧠 Mental Wellbeing
+        </h2>
+
+        <div class="space-y-4">
+            {% for tip in plan.mental_health_tips.all %}
+                <div class="border-l-4 border-violet-400 pl-4">
+                    <p class="text-gray-700">
+                        {{ tip.text }}
+                    </p>
+
+                    {% if tip.source_name %}
+                        <p class="text-xs text-gray-400 mt-2">
+                            Source: {{ tip.source_name }}
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-sm text-gray-400">
+                    No mental wellbeing recommendations today.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Exercise -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="font-semibold text-sky-700 text-lg mb-4">
+            🏃 Movement
+        </h2>
+
+        <div class="space-y-4">
+            {% for tip in plan.exercise_tips.all %}
+                <div class="border-l-4 border-sky-400 pl-4">
+                    <p class="text-gray-700">
+                        {{ tip.text }}
+                    </p>
+
+                    {% if tip.source_name %}
+                        <p class="text-xs text-gray-400 mt-2">
+                            Source: {{ tip.source_name }}
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-sm text-gray-400">
+                    No movement recommendations today.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Precautions -->
+    <div class="bg-amber-50 rounded-2xl shadow-sm border border-amber-200 p-6">
+        <h2 class="font-semibold text-amber-800 text-lg mb-4">
+            ⚠️ Keep in Mind
+        </h2>
+
+        <div class="space-y-4">
+            {% for tip in plan.precaution_tips.all %}
+                <div class="border-l-4 border-amber-500 pl-4">
+                    <p class="text-amber-900">
+                        {{ tip.text }}
+                    </p>
+
+                    {% if tip.source_name %}
+                        <p class="text-xs text-amber-700 mt-2">
+                            Source: {{ tip.source_name }}
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-sm text-amber-700">
+                    No precautions today.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

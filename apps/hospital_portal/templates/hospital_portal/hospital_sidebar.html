@@ -1,0 +1,58 @@
+<aside class="flex w-64 shrink-0 flex-col justify-between bg-[#3b1e2f] text-white">
+    <div>
+        <div class="px-6 py-6">
+            <a href="{% url 'hospital-dashboard' %}" class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e1315b] to-[#a02145] text-white shadow-[0_10px_22px_-12px_rgba(0,0,0,0.6)]">
+                    <i data-lucide="hospital" class="h-5 w-5"></i>
+                </span>
+                <span>
+                    <span class="block font-heading text-lg font-extrabold leading-none text-white">MamaMate</span>
+                    <span class="mt-1 block text-xs text-[#dcc1cd]">Hospital Portal</span>
+                </span>
+            </a>
+        </div>
+
+        <nav class="space-y-1 px-4">
+            <p class="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c9a8b8]">Care team</p>
+            <a href="{% url 'hospital-dashboard' %}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if request.resolver_match.url_name == 'hospital-dashboard' %}bg-white/12 text-white{% else %}text-[#e4ccd7] hover:bg-white/5 hover:text-white{% endif %}">
+                <i data-lucide="layout-dashboard" class="h-[18px] w-[18px]"></i> Dashboard
+            </a>
+
+            {% if request.user.is_hospital_admin %}
+            <a href="{% url 'hospital-staff-approvals' %}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if request.resolver_match.url_name == 'hospital-staff-approvals' %}bg-white/12 text-white{% else %}text-[#e4ccd7] hover:bg-white/5 hover:text-white{% endif %}">
+                <i data-lucide="user-check" class="h-[18px] w-[18px]"></i> Staff Approvals
+                {% if pending_count %}
+                    <span class="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#f3c98b] px-1.5 text-[11px] font-bold text-[#3b1e2f]">{{ pending_count }}</span>
+                {% endif %}
+            </a>
+            {% endif %}
+
+            {% if request.user.role == "doctor" or request.user.is_superuser %}
+            <a href="{% url 'doctor-dashboard' %}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if request.resolver_match.url_name == 'doctor-dashboard' %}bg-white/12 text-white{% else %}text-[#e4ccd7] hover:bg-white/5 hover:text-white{% endif %}">
+                <i data-lucide="stethoscope" class="h-[18px] w-[18px]"></i> My Patients
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <div class="border-t border-white/10 p-4">
+        <div class="mb-3 flex items-center gap-3 px-2 py-1.5">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-[#f3c98b]">
+                {{ request.user.username|first|upper }}
+            </div>
+            <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-white">{{ request.user.username }}</p>
+                <p class="truncate text-xs text-[#dcc1cd]">{{ request.user.get_role_display }}</p>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#f2b3c2] transition hover:bg-white/5 hover:text-white">
+            <i data-lucide="log-out" class="h-[18px] w-[18px]"></i> Logout
+        </a>
+        <a href="{% url 'landing' %}" class="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#dcc1cd] transition hover:bg-white/5 hover:text-white">
+            <i data-lucide="arrow-left" class="h-[18px] w-[18px]"></i> Back to website
+        </a>
+    </div>
+</aside>

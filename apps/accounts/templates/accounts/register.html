@@ -1,0 +1,104 @@
+{% extends "base_auth.html" %}
+{% load static %}
+
+{% block title %}Create account | MamaMate{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card-single auth-card-wide">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <a href="{% url 'landing' %}" class="lp-brand">
+                <span class="lp-brand-mark" style="width:38px;height:38px;border-radius:12px;">
+                    <i data-lucide="heart-pulse" class="h-[18px] w-[18px]"></i>
+                </span>
+                <span class="lp-brand-name" style="font-size:1.18rem;">MamaMate</span>
+            </a>
+            <a href="{% url 'landing' %}" class="auth-back" style="margin-bottom:0;">
+                <i data-lucide="arrow-left"></i> Back to home
+            </a>
+        </div>
+
+        <span class="auth-kicker" style="display:block;margin-top:26px;">Join MamaMate</span>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-sub">
+            Start your pregnancy journey with health tracking, wellness support, and secure records.
+        </p>
+
+        {% if form.non_field_errors %}
+            <div class="auth-alert" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form" style="margin-top:22px;">
+            {% csrf_token %}
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="mm-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<p class="mt-1.5 text-xs text-[#b23a52]">{{ form.username.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="mm-field">
+                    <label for="{{ form.email.id_for_label }}">Email address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<p class="mt-1.5 text-xs text-[#b23a52]">{{ form.email.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="mm-field">
+                    <label for="{{ form.phone_number.id_for_label }}">Phone number</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}<p class="mt-1.5 text-xs text-[#b23a52]">{{ form.phone_number.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="mm-field">
+                    <label for="{{ form.preferred_language.id_for_label }}">Preferred language</label>
+                    {{ form.preferred_language }}
+                    {% if form.preferred_language.errors %}<p class="mt-1.5 text-xs text-[#b23a52]">{{ form.preferred_language.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="mm-field">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    <div class="relative">
+                        {{ form.password1 }}
+                        <button type="button" data-password-toggle="id_password1" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8c7480] hover:bg-[#fff1f4]" aria-label="Show or hide password">
+                            <i data-lucide="eye" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                    {% if form.password1.errors %}<p class="mt-1.5 text-xs text-[#b23a52]">{{ form.password1.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="mm-field">
+                    <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                    <div class="relative">
+                        {{ form.password2 }}
+                        <button type="button" data-password-toggle="id_password2" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8c7480] hover:bg-[#fff1f4]" aria-label="Show or hide password">
+                            <i data-lucide="eye" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                    {% if form.password2.errors %}<p class="mt-1.5 text-xs text-[#b23a52]">{{ form.password2.errors|striptags }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-1.5 flex items-center justify-between text-xs">
+                    <span class="text-[#8c7480]">Password strength</span>
+                    <span id="strengthText" class="font-semibold text-[#8c7480]">Weak</span>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-[#f7e7ea]">
+                    <div id="strengthBar" class="h-full w-0 rounded-full bg-[#c65a6e] transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <label class="flex items-start gap-3 text-sm leading-6 text-[#8c7480]">
+                <input type="checkbox" required class="mt-1 h-4 w-4 rounded border-[#f0dee2] accent-[#c62d56]">
+                <span>I agree to the Terms of Service and Privacy Policy of MamaMate.</span>
+            </label>
+
+            <button type="submit" class="mm-btn mm-btn-primary auth-btn">
+                Create account <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+        </form>
+
+        <div class="auth-divider">
+            Already have an account? <a href="{% url 'login' %}">Sign in</a>
+            <span class="mx-1 text-[#e7c3cd]">·</span>
+            Hospital staff? <a href="{% url 'staff-register' %}">Register here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

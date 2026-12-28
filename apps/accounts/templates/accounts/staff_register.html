@@ -1,0 +1,45 @@
+{% extends "base_auth.html" %}
+{% block title %}Staff registration | MamaMate{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card-single" style="max-width:500px;">
+        <a href="{% url 'landing' %}" class="lp-brand">
+            <span class="lp-brand-mark">
+                <i data-lucide="hospital" class="h-5 w-5"></i>
+            </span>
+            <span>
+                <span class="lp-brand-name">MamaMate</span>
+                <span class="lp-brand-sub">Hospital portal</span>
+            </span>
+        </a>
+
+        <span class="auth-kicker" style="display:block;margin-top:26px;">Join the care team</span>
+        <h1 class="auth-title">Staff registration</h1>
+        <p class="auth-sub">Your account needs admin approval before you can log in.</p>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mm-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="mt-1.5 text-xs leading-5 text-[#8c7480]">{{ field.help_text|safe }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        <p class="mt-1.5 text-xs text-[#b23a52]">{{ field.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="mm-btn mm-btn-primary auth-btn">Submit for approval</button>
+        </form>
+
+        <div class="auth-divider">
+            Already approved? <a href="{% url 'staff-login' %}">Log in</a>
+            <span class="mx-1 text-[#e7c3cd]">·</span>
+            Mother? <a href="{% url 'register-page' %}">Create a mother account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

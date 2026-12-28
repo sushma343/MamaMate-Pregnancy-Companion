@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-labelledby="mmHeroTitle mmHeroDesc">
+  <title id="mmHeroTitle">An expectant mother resting her hand on her belly</title>
+  <desc id="mmHeroDesc">A soft illustration in blush pink, berry rose, plum and warm gold, with leaves, a sun and small stars.</desc>
+  <defs>
+    <linearGradient id="mmBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe4e9"/>
+      <stop offset=".55" stop-color="#fde3d2"/>
+      <stop offset="1" stop-color="#fff1e2"/>
+    </linearGradient>
+    <linearGradient id="mmDress" x1="0" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#e85a7a"/>
+      <stop offset=".55" stop-color="#d43d63"/>
+      <stop offset="1" stop-color="#ad2148"/>
+    </linearGradient>
+    <linearGradient id="mmHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a2238"/>
+      <stop offset="1" stop-color="#2d1324"/>
+    </linearGradient>
+    <radialGradient id="mmSun" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fde7c6"/>
+      <stop offset="1" stop-color="#efbd7f"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="400" height="500" fill="url(#mmBg)"/>
+
+  <!-- Sun -->
+  <circle cx="305" cy="95" r="64" fill="#fffdfc" opacity=".25"/>
+  <circle cx="305" cy="95" r="47" fill="url(#mmSun)"/>
+  <circle cx="305" cy="95" r="62" fill="none" stroke="#efc48f" stroke-width="1.5" stroke-dasharray="3 8" opacity=".85"/>
+
+  <!-- Ground glow -->
+  <ellipse cx="200" cy="474" rx="152" ry="28" fill="#f6c9d4" opacity=".55"/>
+
+  <!-- Left botanical branch -->
+  <g>
+    <path d="M30 456 C48 376 66 306 88 246" fill="none" stroke="#bd8798" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="48" cy="394" rx="24" ry="9" fill="#f0adc0" transform="rotate(38 48 394)"/>
+    <ellipse cx="76" cy="366" rx="24" ry="9" fill="#eb9ab1" transform="rotate(-28 76 366)"/>
+    <ellipse cx="58" cy="334" rx="22" ry="8" fill="#f4bccb" transform="rotate(40 58 334)"/>
+    <ellipse cx="90" cy="306" rx="22" ry="8" fill="#eb9ab1" transform="rotate(-30 90 306)"/>
+    <ellipse cx="72" cy="278" rx="19" ry="7" fill="#f4bccb" transform="rotate(42 72 278)"/>
+    <ellipse cx="96" cy="258" rx="18" ry="7" fill="#f0adc0" transform="rotate(-34 96 258)"/>
+  </g>
+
+  <!-- Right botanical branch -->
+  <g>
+    <path d="M372 462 C358 400 344 350 322 306" fill="none" stroke="#bd8798" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="356" cy="414" rx="22" ry="8" fill="#f4bccb" transform="rotate(-36 356 414)"/>
+    <ellipse cx="336" cy="386" rx="22" ry="8" fill="#eb9ab1" transform="rotate(30 336 386)"/>
+    <ellipse cx="350" cy="360" rx="19" ry="7" fill="#f0adc0" transform="rotate(-36 350 360)"/>
+    <ellipse cx="326" cy="336" rx="18" ry="7" fill="#f4bccb" transform="rotate(32 326 336)"/>
+  </g>
+
+  <!-- Stars -->
+  <g fill="#eebd80">
+    <path d="M78 94 C80 102 82 104 90 106 C82 108 80 110 78 118 C76 110 74 108 66 106 C74 104 76 102 78 94Z"/>
+    <path d="M348 200 C350 206 351 207 357 209 C351 211 350 212 348 218 C346 212 345 211 339 209 C345 207 346 206 348 200Z"/>
+    <path d="M58 186 C60 191 61 192 66 194 C61 196 60 197 58 202 C56 197 55 196 50 194 C55 192 56 191 58 186Z"/>
+    <circle cx="326" cy="146" r="3" opacity=".7"/>
+    <circle cx="102" cy="146" r="2.5" opacity=".7"/>
+  </g>
+
+  <!-- Figure -->
+  <g>
+    <!-- Hair bun -->
+    <circle cx="170" cy="122" r="22" fill="url(#mmHair)"/>
+    <path d="M166 103 C178 92 197 93 207 104 C199 112 182 115 168 109Z" fill="#e1315b" opacity=".9"/>
+
+    <!-- Neck -->
+    <path d="M195 165 C196 180 193 192 185 200 L224 206 C215 192 212 178 213 164Z" fill="#efbe9c"/>
+
+    <!-- Dress and bump -->
+    <path d="M183 196 C200 186 224 191 238 210 C250 226 253 244 262 264 C278 292 289 326 280 360 C274 384 286 420 296 470 L104 470 C110 414 130 364 143 320 C155 279 161 231 183 196Z" fill="url(#mmDress)"/>
+
+    <!-- Soft shadow on dress -->
+    <path d="M238 210 C253 244 258 274 270 300 C287 334 281 368 274 392 C268 414 277 444 284 470 L296 470 C286 420 274 384 280 360 C289 326 278 292 262 264 C253 244 250 226 238 210Z" fill="#8f1838" opacity=".24"/>
+
+    <!-- Dress folds -->
+    <g fill="none" stroke="#ffd0da" stroke-width="2.6" stroke-linecap="round" opacity=".42">
+      <path d="M158 342 C148 386 137 430 130 470"/>
+      <path d="M204 372 C205 404 207 438 210 470"/>
+      <path d="M242 378 C248 410 257 444 264 470"/>
+    </g>
+
+    <!-- Belly highlight -->
+    <path d="M236 252 C252 272 276 298 272 334 C270 352 260 362 252 364" fill="none" stroke="#ffdbe3" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+
+    <!-- Sleeve -->
+    <path d="M179 200 C196 190 217 193 231 207 C215 205 197 209 184 222Z" fill="#ec6b8c" opacity=".82"/>
+
+    <!-- Arm resting on belly -->
+    <path d="M184 214 C170 258 176 300 208 322 C232 338 253 344 265 336" fill="none" stroke="#efbe9c" stroke-width="21" stroke-linecap="round"/>
+    <path d="M184 214 C172 254 178 294 206 316" fill="none" stroke="#d89d7f" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+
+    <!-- Hand -->
+    <ellipse cx="269" cy="335" rx="14" ry="10" transform="rotate(-18 269 335)" fill="#efbe9c"/>
+    <path d="M273 330 C278 331 281 334 281 337 M267 327 C272 326 276 327 279 330" fill="none" stroke="#d29575" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Head -->
+    <path d="M197 118 C217 111 234 128 235 148 C236 158 233 168 226 174 C218 181 206 182 197 176 C186 169 180 159 180 148 C180 134 187 125 197 118Z" fill="#efbe9c"/>
+
+    <!-- Hair -->
+    <path d="M163 132 C159 102 181 80 208 82 C224 83 236 93 238 108 C223 102 204 105 194 116 C188 124 186 138 190 150 C181 154 171 152 165 144 C163 140 162 136 163 132Z" fill="url(#mmHair)"/>
+
+    <!-- Closed eye, brow and lips -->
+    <path d="M210 143 C216 140 223 141 228 144" fill="none" stroke="#3b1e2f" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M213 151 C217 154 222 154 226 152" fill="none" stroke="#3b1e2f" stroke-width="2" stroke-linecap="round"/>
+    <path d="M221 169 C225 167 229 168 232 170" fill="none" stroke="#b14862" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Earring -->
+    <circle cx="183" cy="155" r="4" fill="#f3c98b"/>
+    <circle cx="181" cy="143" r="2.4" fill="#f7d9a8"/>
+
+    <!-- Necklace -->
+    <path d="M190 198 C198 205 208 205 218 199" fill="none" stroke="#f3c98b" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="204" cy="204" r="3.2" fill="#f3c98b"/>
+
+    <!-- Heart near the bump -->
+    <path d="M290 252 C286 243 272 245 272 256 C272 266 290 277 290 277 C290 277 308 266 308 256 C308 245 294 243 290 252Z" fill="#f3c98b"/>
+  </g>
+
+  <!-- Foreground leaves -->
+  <g opacity=".92">
+    <path d="M8 500 C30 452 52 426 84 406" fill="none" stroke="#c28b9c" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="32" cy="462" rx="22" ry="8" fill="#f0adc0" transform="rotate(40 32 462)"/>
+    <ellipse cx="58" cy="436" rx="20" ry="7.5" fill="#eb9ab1" transform="rotate(-28 58 436)"/>
+    <path d="M392 500 C372 462 350 438 324 420" fill="none" stroke="#c28b9c" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="372" cy="470" rx="22" ry="8" fill="#eb9ab1" transform="rotate(-40 372 470)"/>
+    <ellipse cx="346" cy="446" rx="19" ry="7" fill="#f4bccb" transform="rotate(30 346 446)"/>
+  </g>
+</svg>

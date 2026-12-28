@@ -1,0 +1,22 @@
+.env
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/
+media/
+chroma_store/
+
+venv/
+myenv/
+env/
+.venv/
+
+.DS_Store
+pyvenv.cfg
+# local tooling
+.vercel/
+.pytest_cache/
+*.log
+
+# clean database binary is stored as deploy/db.clean.sqlite3.b64 in git
+deploy/db.clean.sqlite3

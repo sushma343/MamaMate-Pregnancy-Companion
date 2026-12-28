@@ -1,0 +1,13 @@
+# Lightweight runtime dependencies (local run, Vercel, and the guest chatbot).
+# For local embeddings + Chroma vector search, also install requirements-full.txt.
+Django==4.2.14
+djangorestframework==3.15.2
+djangorestframework-simplejwt==5.3.1
+django-cors-headers==4.4.0
+dj-database-url==2.2.0
+python-dotenv==1.0.1
+whitenoise==6.7.0
+requests==2.32.3
+pdfplumber==0.11.4
+pillow==12.3.0
+gunicorn==22.0.0

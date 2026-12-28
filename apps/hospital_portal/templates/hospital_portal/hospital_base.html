@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Portal | MamaMate{% endblock %}</title>
+
+    {% include "components/theme.html" %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="staff-shell min-h-screen font-body text-[#3b1e2f]">
+<div class="flex min-h-screen">
+    {% include "hospital_portal/hospital_sidebar.html" %}
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header class="staff-header flex items-center justify-between gap-4 px-6 py-4 sm:px-10">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c62d56]">Hospital portal</p>
+                <h1 class="mt-1 font-heading text-2xl font-bold text-[#3b1e2f]">
+                    {% block page_title %}Hospital Dashboard{% endblock %}
+                </h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden text-right sm:block">
+                    <p class="text-sm font-semibold text-[#3b1e2f]">{{ request.user.username }}</p>
+                    <p class="text-xs text-[#8c7480]">{{ request.user.get_role_display|default:"Hospital Staff" }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#e1315b] to-[#a02145] text-sm font-semibold text-white">
+                    {{ request.user.username|first|upper }}
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6 sm:p-8">
+            {% if messages %}
+                <div class="mb-4 space-y-2">
+                    {% for message in messages %}
+                        <div class="rounded-2xl border border-[#f0dee2] bg-[#fffdfc] px-4 py-3 text-sm text-[#3b1e2f] shadow-sm">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="page-animation">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    if (window.lucide) { lucide.createIcons(); }
+</script>
+</body>
+</html>

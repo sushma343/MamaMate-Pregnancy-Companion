@@ -1,0 +1,105 @@
+{% load static %}
+{% with active=request.resolver_match.url_name %}
+
+<aside id="sidebar"
+       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-[#f0dee2] bg-[#fffdfc] transition-transform duration-200 lg:static lg:translate-x-0">
+
+    <div class="flex items-center justify-between px-6 py-6">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e1315b] to-[#a02145] text-white shadow-[0_10px_22px_-12px_rgba(198,45,86,0.85)]">
+                <i data-lucide="heart-pulse" class="h-5 w-5"></i>
+            </span>
+            <span>
+                <span class="block font-heading text-xl font-extrabold leading-none text-[#3b1e2f]">MamaMate</span>
+                <span class="mt-1 block text-xs text-[#8c7480]">Mother care, simplified</span>
+            </span>
+        </a>
+        <button id="sidebarClose" class="rounded-lg p-2 text-[#8c7480] hover:bg-[#fff1f4] lg:hidden" aria-label="Close menu">
+            <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-4 pb-4">
+        <p class="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b39aa4]">Care</p>
+
+        <a href="{% url 'dashboard' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'dashboard' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="house" class="h-[18px] w-[18px]"></i> Dashboard
+        </a>
+        <a href="{% url 'health-profile' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'health-profile' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="scan-heart" class="h-[18px] w-[18px]"></i> Health Profile
+        </a>
+        <a href="{% url 'tracker' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'tracker' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="baby" class="h-[18px] w-[18px]"></i> Pregnancy Tracker
+        </a>
+        <a href="{% url 'daily-plan' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'daily-plan' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="activity" class="h-[18px] w-[18px]"></i> Daily Wellness
+        </a>
+        <a href="{% url 'trimester-analysis' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'trimester-analysis' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="calendar-days" class="h-[18px] w-[18px]"></i> Trimester Analysis
+        </a>
+        <a href="{% url 'mother-chat-entry' %}"
+           class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'chat-thread' or active == 'mother-chat-entry' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <span class="flex items-center gap-3"><i data-lucide="stethoscope" class="h-[18px] w-[18px]"></i> Chat with Doctor</span>
+            {% if unread_chat_count %}
+                <span class="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#c62d56] px-1.5 text-[11px] font-semibold text-white">{{ unread_chat_count }}</span>
+            {% endif %}
+        </a>
+
+        <p class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b39aa4]">Wellbeing</p>
+
+        <a href="{% url 'mood-checkin' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'mood-checkin' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="smile" class="h-[18px] w-[18px]"></i> Mood Tracker
+        </a>
+        <a href="{% url 'psychometric-select' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'psychometric-select' or active == 'psychometric-take' or active == 'psychometric-result' or active == 'psychometric-history' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="brain" class="h-[18px] w-[18px]"></i> Psychometric Test
+        </a>
+        <a href="{% url 'insights' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'insights' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="line-chart" class="h-[18px] w-[18px]"></i> Mental Wellbeing
+        </a>
+
+        <p class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b39aa4]">Records &amp; Support</p>
+
+        <a href="{% url 'report-list' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'report-list' or active == 'report-detail' or active == 'report-upload' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="file-text" class="h-[18px] w-[18px]"></i> Reports
+        </a>
+        <a href="{% url 'wellness-chat' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'wellness-chat' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="bot" class="h-[18px] w-[18px]"></i> Ask MamaMate
+        </a>
+        <a href="{% url 'forum-list' %}"
+           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if active == 'forum-list' or active == 'forum-detail' or active == 'forum-create' %}bg-[#ffe4e9] text-[#c62d56]{% else %}text-[#6d4a5c] hover:bg-[#fff1f4] hover:text-[#c62d56]{% endif %}">
+            <i data-lucide="messages-square" class="h-[18px] w-[18px]"></i> Community Forum
+        </a>
+    </nav>
+
+    <div class="px-4 pb-3">
+        <a href="{% url 'wellness-chat' %}"
+           class="block rounded-2xl border border-[#f4dfbf] bg-gradient-to-br from-[#fff7ec] to-[#fff1f4] p-3.5 transition hover:border-[#eccb9f]">
+            <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#8a5a22]">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5"></i> Here for you
+            </span>
+            <span class="mt-1.5 block font-heading text-sm font-bold text-[#3b1e2f]">Have a question?</span>
+            <span class="mt-0.5 block text-xs leading-5 text-[#8c7480]">Ask MamaMate for gentle, trusted guidance.</span>
+        </a>
+    </div>
+
+    <div class="border-t border-[#f0dee2] p-4">
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#b23a52] transition hover:bg-[#fff1f4]">
+                <i data-lucide="log-out" class="h-[18px] w-[18px]"></i> Log out
+            </button>
+        </form>
+    </div>
+</aside>
+
+{% endwith %}

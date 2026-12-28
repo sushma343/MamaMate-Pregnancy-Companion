@@ -1,0 +1,41 @@
+{# Shared fonts, Tailwind CDN, palette and tokens. Include inside <head>. #}
+{% if not tailwind %}<script src="https://cdn.tailwindcss.com"></script>{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    heading: ['"Bricolage Grotesque"', 'Figtree', 'sans-serif'],
+                    body: ['Figtree', 'sans-serif'],
+                    sans: ['Figtree', 'sans-serif'],
+                    display: ['"Bricolage Grotesque"', 'Figtree', 'sans-serif'],
+                },
+                colors: {
+                    primary: '#C62D56',
+                    secondary: '#FFE4E9',
+                    accent: '#F3C98B',
+                    berry: '#E1315B',
+                    plum: '#3B1E2F',
+                    /* Remap rose and pink so existing feature templates use the new theme. */
+                    rose: {
+                        50: '#FFF1F4', 100: '#FFE4EA', 200: '#FFC9D6', 300: '#F89AB1',
+                        400: '#EC6B8C', 500: '#D9436C', 600: '#BE2D58', 700: '#9C2548',
+                        800: '#7C203D', 900: '#5F1B31', 950: '#3B1E2F',
+                    },
+                    pink: {
+                        50: '#FFF5F7', 100: '#FFE8EE', 200: '#FFD2DD', 300: '#F8A9BE',
+                        400: '#EF7397', 500: '#DE4B77', 600: '#C33362', 700: '#A02650',
+                        800: '#822043', 900: '#661D38', 950: '#3B1E2F',
+                    },
+                },
+                boxShadow: {
+                    soft: '0 1px 2px rgba(59, 30, 47, 0.04), 0 18px 40px -24px rgba(59, 30, 47, 0.22)',
+                    lift: '0 26px 60px -28px rgba(59, 30, 47, 0.35)',
+                },
+            },
+        },
+    };
+</script>

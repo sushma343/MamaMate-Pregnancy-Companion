@@ -1,0 +1,91 @@
+{% extends "base_auth.html" %}
+{% load static %}
+
+{% block title %}Welcome back | MamaMate{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
+
+        <!-- Left panel -->
+        <aside class="auth-aside">
+            <a href="{% url 'landing' %}" class="lp-brand">
+                <span class="lp-brand-mark">
+                    <i data-lucide="heart-pulse" class="h-5 w-5"></i>
+                </span>
+                <span>
+                    <span class="lp-brand-name">MamaMate</span>
+                    <span class="lp-brand-sub">Pregnancy care companion</span>
+                </span>
+            </a>
+
+            <div class="auth-aside-art">
+                <img src="{% static 'images/hero-mother.svg' %}" alt="Illustration of an expectant mother resting her hand on her belly">
+            </div>
+
+            <div>
+                <span class="auth-kicker">A softer way to follow your week</span>
+                <h2>Your pregnancy journey,<br>held gently.</h2>
+                <ul>
+                    <li><i data-lucide="check"></i> Daily tracking and a wellness plan</li>
+                    <li><i data-lucide="check"></i> Mood, stress, and wellbeing check-ins</li>
+                    <li><i data-lucide="check"></i> Reports, doctor chat, and AI support</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Form panel -->
+        <div class="auth-panel">
+            <div class="auth-form-wrap">
+                <a href="{% url 'landing' %}" class="auth-back">
+                    <i data-lucide="arrow-left"></i> Back to home
+                </a>
+
+                <span class="auth-kicker">Welcome back</span>
+                <h1 class="auth-title">Sign in to MamaMate</h1>
+                <p class="auth-sub">Continue tracking your pregnancy and receiving support.</p>
+
+                {% if form.errors %}
+                    <div class="auth-alert" role="alert">
+                        {% if form.non_field_errors %}
+                            {{ form.non_field_errors|striptags }}
+                        {% else %}
+                            Incorrect username or password. Please try again.
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    <div class="mm-field">
+                        <label for="username">Username</label>
+                        <input id="username" type="text" name="username" required autocomplete="username" placeholder="Enter your username">
+                    </div>
+                    <div class="mm-field">
+                        <label for="password">Password</label>
+                        <div class="relative">
+                            <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="pr-12!">
+                            <button type="button" data-password-toggle="password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8c7480] hover:bg-[#fff1f4]" aria-label="Show or hide password">
+                                <i data-lucide="eye" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="mm-btn mm-btn-primary auth-btn">
+                        Sign in <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                    </button>
+                </form>
+
+                <p class="auth-alt">
+                    New to MamaMate?
+                    <a href="{% url 'register-page' %}">Create an account</a>
+                </p>
+
+                <div class="auth-divider">
+                    Hospital staff? <a href="{% url 'staff-login' %}">Use the staff login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
