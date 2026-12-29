@@ -20,3 +20,5 @@ pyvenv.cfg
 
 # clean database binary is stored as deploy/db.clean.sqlite3.b64 in git
 deploy/db.clean.sqlite3
+.vercel
+.env*

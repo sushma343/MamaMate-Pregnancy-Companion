@@ -105,10 +105,9 @@ AUTH_USER_MODEL = "accounts.User"
 # --- Database ---
 # Local dev: sqlite file db.sqlite3.
 # Render / other hosts: set DATABASE_URL to the managed Postgres connection string.
-# Vercel serverless: the project folder is read-only, so copy the bundled clean
-# database to /tmp on cold start. Data written there is temporary (resets when
-# the serverless instance restarts). For lasting cloud data, set DATABASE_URL
-# to a hosted Postgres database (for example Neon or Render Postgres).
+# Vercel serverless: set DATABASE_URL to a hosted Postgres database (Neon on
+# Vercel) so accounts and chat history last across cold starts. Without it,
+# the bundled clean SQLite database is copied to /tmp and data is temporary.
 if ON_VERCEL and not os.environ.get("DATABASE_URL"):
     _tmp_db = "/tmp/mamamate.sqlite3"
     if not os.path.exists(_tmp_db):
@@ -139,7 +138,8 @@ else:
     DATABASES = {
         "default": dj_database_url.config(
             default=os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
-            conn_max_age=600,
+            conn_max_age=0 if ON_VERCEL else 600,
+            conn_health_checks=True,
         )
     }
 

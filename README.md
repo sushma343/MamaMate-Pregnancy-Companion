@@ -15,7 +15,7 @@ assistant chatbot that does not need an account.
 |---|---|
 | Web framework | Django 4.2 (server-rendered templates + session login) |
 | API layer | Django REST Framework with simple JWT |
-| Database | SQLite locally; any Postgres database through `DATABASE_URL` |
+| Database | SQLite locally; Postgres through `DATABASE_URL` (Neon on Vercel) |
 | Static files | WhiteNoise (production), Django staticfiles (local) |
 | Styling | Custom CSS design system + Tailwind CDN + Lucide icons |
 | LLM | xAI Grok (primary, OpenAI-compatible Chat Completions), Groq (optional fallback) |
@@ -250,22 +250,34 @@ The repository includes `vercel.json`, which builds `config/wsgi.py` with
 4. Add production environment variables:
    - `DJANGO_SECRET_KEY` (long random string)
    - `DJANGO_DEBUG=False`
-   - `XAI_API_KEY` (optional but needed for Grok answers)
+   - `XAI_API_KEY` (optional but needed for xAI Grok answers)
    - `XAI_MODEL=grok-4.7`
-   - `DATABASE_URL` (optional, recommended for lasting data)
-5. Deploy. Vercel runs the Python build and serves the app.
+   - `GROQ_API_KEY` (optional fallback using Groq)
+5. Add a Postgres database for lasting data. In the Vercel project, open
+   **Storage**, choose **Neon**, and create a free database. Vercel connects it
+   to the project and adds `DATABASE_URL` to Production.
+6. Pull the production variables and prepare the database once from your
+   computer:
+
+   ```bash
+   vercel env pull .env.production --environment production
+   set -a; . ./.env.production; set +a
+   python manage.py migrate
+   python manage.py seed_wellness_tips data/wellness_tips.json
+   python manage.py seed_baby_facts data/baby_facts.json
+   python manage.py seed_insight_suggestions data/insight_suggestions.json
+   python manage.py seed_schedule_rules
+   ```
+
+7. Deploy. Vercel runs the Python build and serves the app.
 
 The `VERCEL` environment variable is set automatically by Vercel. When it is
 present, settings add `.vercel.app` to allowed hosts, trust Vercel HTTPS
-origins for forms, turn on secure cookies, and copy
-`deploy/db.clean.sqlite3` (or its `.b64` copy) to `/tmp/mamamate.sqlite3`.
-
-Important limit: Vercel serverless instances do not keep files between cold
-starts. The copied SQLite database works for demos and public pages, but new
-accounts, uploads, and saved chat history can disappear when an instance
-restarts. For lasting production data, set `DATABASE_URL` to a hosted
-Postgres database (for example Neon) and run `python manage.py migrate` and
-the seed commands against it.
+origins for forms, turn on secure cookies, and keep database connections short
+for serverless use. If `DATABASE_URL` is set, accounts, chat history, and
+other records are stored in Postgres and survive cold starts. If it is not set,
+settings copy `deploy/db.clean.sqlite3` (or its `.b64` copy) to
+`/tmp/mamamate.sqlite3`, and new data can disappear when an instance restarts.
 
 ## 10. Deploy on Render (alternative)
 
@@ -307,6 +319,8 @@ suggestions, and 34 ANC schedule rules. No user accounts are seeded.
 - If the chatbot shows the built-in guide instead of AI answers, check that
   `XAI_API_KEY` is valid and the server can reach `api.x.ai`.
 - The landing chatbot does not save questions.
+- On Vercel, set `DATABASE_URL` (Neon) for lasting accounts and chat history.
+  Without it, the `/tmp` SQLite database is temporary.
 - Uploaded files and the Chroma store are local folders (or `/tmp` on
   Vercel). Use object storage for lasting files in production.
 - PDF report summarisation runs inside the upload request.
