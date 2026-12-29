@@ -17,7 +17,7 @@
                 </span>
                 <span class="hidden text-left sm:block">
                     <span class="block text-sm font-semibold leading-tight text-[#3b1e2f]">{{ request.user.first_name|default:request.user.username }}</span>
-                    <span class="block text-xs text-[#8c7480]">Mother Account</span>
+                    <span class="block text-xs text-[#8c7480]">{% if request.user.is_hospital_admin %}Admin Account{% elif request.user.is_hospital_staff %}Hospital Staff{% else %}Mother Account{% endif %}</span>
                 </span>
                 <i data-lucide="chevron-down" class="hidden h-4 w-4 text-[#8c7480] sm:block"></i>
             </button>

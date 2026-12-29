@@ -23,8 +23,8 @@
             <a href="{% url 'hospital-staff-approvals' %}"
                class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {% if request.resolver_match.url_name == 'hospital-staff-approvals' %}bg-white/12 text-white{% else %}text-[#e4ccd7] hover:bg-white/5 hover:text-white{% endif %}">
                 <i data-lucide="user-check" class="h-[18px] w-[18px]"></i> Staff Approvals
-                {% if pending_count %}
-                    <span class="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#f3c98b] px-1.5 text-[11px] font-bold text-[#3b1e2f]">{{ pending_count }}</span>
+                {% if pending_staff_count %}
+                    <span class="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#f3c98b] px-1.5 text-[11px] font-bold text-[#3b1e2f]">{{ pending_staff_count }}</span>
                 {% endif %}
             </a>
             {% endif %}

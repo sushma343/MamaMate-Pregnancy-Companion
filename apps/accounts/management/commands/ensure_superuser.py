@@ -31,9 +31,24 @@ class Command(BaseCommand):
 
         User = get_user_model()
 
-        if User.objects.filter(username=username).exists():
-            self.stdout.write(self.style.SUCCESS(f"Superuser '{username}' already exists -- skipping."))
+        existing = User.objects.filter(username=username).first()
+        if existing:
+            changed = False
+            if not existing.is_staff:
+                existing.is_staff = True
+                changed = True
+            if not existing.is_superuser:
+                existing.is_superuser = True
+                changed = True
+            if existing.role != User.Role.ADMIN:
+                existing.role = User.Role.ADMIN
+                changed = True
+            if changed:
+                existing.save()
+            self.stdout.write(self.style.SUCCESS(f"Superuser '{username}' already exists -- ensured admin role."))
             return
 
-        User.objects.create_superuser(username=username, email=email, password=password)
+        user = User.objects.create_superuser(username=username, email=email, password=password)
+        user.role = User.Role.ADMIN
+        user.save(update_fields=["role"])
         self.stdout.write(self.style.SUCCESS(f"Created superuser '{username}'."))

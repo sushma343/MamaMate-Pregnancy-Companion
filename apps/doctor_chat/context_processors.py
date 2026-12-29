@@ -1,4 +1,5 @@
 from django.db.models import Q
+from django.contrib.auth import get_user_model
 from .models import ChatMessage
 
 
@@ -13,4 +14,15 @@ def unread_chat_count(request):
         is_read=False, assignment__is_active=True,
     ).exclude(sender=user).count()
 
-    return {"unread_chat_count": count}
+    result = {"unread_chat_count": count}
+
+    user = getattr(request, "user", None)
+    if user and user.is_authenticated and getattr(user, "is_hospital_admin", lambda: False)():
+        User = get_user_model()
+        result["pending_staff_count"] = User.objects.filter(
+            role__in=["doctor", "data_entry"], is_active=False,
+        ).count()
+    else:
+        result["pending_staff_count"] = 0
+
+    return result
