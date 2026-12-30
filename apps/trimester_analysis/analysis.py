@@ -29,7 +29,9 @@ calculations first, then only structured facts are sent to the LLM, and the
 LLM is instructed to respond in structured JSON, not free text.
 """
 
+import re
 from collections import defaultdict
+from datetime import date
 from statistics import mean
 
 from apps.hospital_portal.models import TRACKED_FIELDS
@@ -217,28 +219,199 @@ def _scan_flags(scans):
     return flags
 
 
+def _report_flags(reports):
+    """Flags from uploaded PDF reports in this trimester."""
+    flags = []
+    for report in reports:
+        meta = report.report_meta or {}
+        week = meta.get("gestational_age_weeks")
+        for fv in (report.flagged_values or []):
+            severity = str(fv.get("severity") or "moderate").lower()
+            if severity not in ("moderate", "severe"):
+                severity = "moderate"
+            status = fv.get("status", "Abnormal")
+            ref = fv.get("reference_range") or ""
+            why = fv.get("why") or fv.get("note") or ""
+            message = f"{fv.get('test', 'Value')}: {fv.get('value', '')} ({status})"
+            if ref:
+                message += f" - normal range {ref}"
+            if why:
+                message += f". {why}"
+            flags.append({
+                "date": report.uploaded_at.date() if report.uploaded_at else None,
+                "week": week,
+                "source": "Report",
+                "severity": severity,
+                "message": message,
+                "reference_range": ref,
+                "why": why,
+            })
+    return flags
+
+
+PSYCHOMETRIC_LABELS = {
+    "PSS10": "Perceived Stress Scale",
+    "EPDS": "Edinburgh Postnatal Depression Scale",
+    "GAD7": "Generalized Anxiety Disorder Scale",
+}
+
+
+def _test_trimester(taken_at, visits=None, profile=None):
+    """Work out which trimester a wellbeing test belongs to."""
+    if taken_at:
+        day = taken_at.date()
+        earlier = [
+            v for v in (visits or [])
+            if v.visit_date and v.visit_date <= day and v.gestational_week
+        ]
+        if earlier:
+            latest_visit = max(earlier, key=lambda v: (v.visit_date, v.gestational_week))
+            return get_trimester(latest_visit.gestational_week)
+    week = getattr(profile, "current_gestational_week", None)
+    if week:
+        return get_trimester(week)
+    weeks = [v.gestational_week for v in (visits or []) if v.gestational_week]
+    if weeks:
+        return get_trimester(max(weeks))
+    return 1
+
+
+def _psychometric_flags(tests):
+    """Danger flags from stress / depression / anxiety test results."""
+    flags = []
+    for test in tests:
+        label = PSYCHOMETRIC_LABELS.get(test.test_type, test.test_type)
+        if test.risk_level == "high":
+            severity = "severe"
+            message = (
+                f"{label}: score {test.total_score} - high risk. "
+                "This needs attention. Please talk to your doctor or a counsellor soon."
+            )
+        elif test.risk_level == "moderate":
+            severity = "moderate"
+            message = (
+                f"{label}: score {test.total_score} - moderate risk. "
+                "Please discuss this at your next visit."
+            )
+        else:
+            continue
+        flags.append({
+            "date": test.taken_at.date() if test.taken_at else None,
+            "week": None,
+            "source": "Wellbeing Test",
+            "severity": severity,
+            "message": message,
+        })
+    return flags
+
+
 # ---------------------------------------------------------
 # Chart + Timeline Builders
 # ---------------------------------------------------------
 
 
-def build_chart_data(visits):
-    charts = {"weeks": [], "weight": [], "hb": [], "fundal": [], "fhr": [], "bp_sys": [], "bp_dia": []}
+TEST_KEY_ALIASES = {
+    "hemoglobin": "hb",
+    "haemoglobin": "hb",
+    "hb": "hb",
+    "blood pressure": "bp",
+    "bp": "bp",
+    "fetal heart rate": "fhr",
+    "baby heart rate": "fhr",
+    "fhr": "fhr",
+    "pulse": "pulse",
+    "maternal weight": "weight",
+    "weight": "weight",
+}
+
+
+def _first_number(text):
+    match = re.search(r"-?\d+(?:\.\d+)?", str(text or ""))
+    if not match:
+        return None
+    try:
+        return float(match.group())
+    except ValueError:
+        return None
+
+
+def _report_chart_points(reports):
+    """Read numeric values from uploaded reports so charts update too."""
+    points = []
+    for report in (reports or []):
+        meta = report.report_meta or {}
+        week = meta.get("gestational_age_weeks")
+        if week in (None, ""):
+            continue
+        try:
+            week = int(week)
+        except (TypeError, ValueError):
+            continue
+        point = {
+            "week": week,
+            "weight": None,
+            "hb": None,
+            "fundal": None,
+            "fhr": None,
+            "bp_sys": None,
+            "bp_dia": None,
+        }
+        seen = set()
+        values = list(meta.get("key_findings") or []) + list(report.flagged_values or [])
+        for item in values:
+            name = str(item.get("test") or "").strip().lower()
+            key = TEST_KEY_ALIASES.get(name)
+            value = item.get("value")
+            if not key or not value:
+                continue
+            marker = (key, str(value))
+            if marker in seen:
+                continue
+            seen.add(marker)
+            if key == "hb":
+                point["hb"] = _first_number(value)
+            elif key == "fhr":
+                num = _first_number(value)
+                point["fhr"] = int(num) if num is not None else None
+            elif key == "weight":
+                point["weight"] = _first_number(value)
+            elif key == "bp":
+                match = re.search(r"(\d{2,3})\s*/\s*(\d{2,3})", str(value))
+                if match:
+                    point["bp_sys"] = int(match.group(1))
+                    point["bp_dia"] = int(match.group(2))
+        if any(point[k] is not None for k in ("weight", "hb", "fhr", "bp_sys")):
+            points.append(point)
+    return points
+
+
+def build_chart_data(visits, reports=None):
+    points = []
     for visit in visits:
         if visit.gestational_week is None:
             continue
-        charts["weeks"].append(visit.gestational_week)
-        charts["weight"].append(float(visit.maternal_weight_kg) if visit.maternal_weight_kg is not None else None)
-        charts["hb"].append(float(visit.hemoglobin_g_dl) if visit.hemoglobin_g_dl is not None else None)
-        charts["fundal"].append(float(visit.fundal_height_cm) if visit.fundal_height_cm is not None else None)
-        charts["fhr"].append(visit.fetal_heart_rate_bpm)
         bp = parse_bp(visit.blood_pressure)
-        if bp:
-            charts["bp_sys"].append(bp[0])
-            charts["bp_dia"].append(bp[1])
-        else:
-            charts["bp_sys"].append(None)
-            charts["bp_dia"].append(None)
+        points.append({
+            "week": visit.gestational_week,
+            "weight": float(visit.maternal_weight_kg) if visit.maternal_weight_kg is not None else None,
+            "hb": float(visit.hemoglobin_g_dl) if visit.hemoglobin_g_dl is not None else None,
+            "fundal": float(visit.fundal_height_cm) if visit.fundal_height_cm is not None else None,
+            "fhr": visit.fetal_heart_rate_bpm,
+            "bp_sys": bp[0] if bp else None,
+            "bp_dia": bp[1] if bp else None,
+        })
+    points.extend(_report_chart_points(reports))
+    points.sort(key=lambda p: p["week"])
+
+    charts = {"weeks": [], "weight": [], "hb": [], "fundal": [], "fhr": [], "bp_sys": [], "bp_dia": []}
+    for point in points:
+        charts["weeks"].append(point["week"])
+        charts["weight"].append(point["weight"])
+        charts["hb"].append(point["hb"])
+        charts["fundal"].append(point["fundal"])
+        charts["fhr"].append(point["fhr"])
+        charts["bp_sys"].append(point["bp_sys"])
+        charts["bp_dia"].append(point["bp_dia"])
     return charts
 
 
@@ -289,7 +462,7 @@ def build_timeline(visits, labs=None, scans=None):
 # ---------------------------------------------------------
 
 
-def analyze_trimester(trimester, visits, profile=None, checklist=None, labs=None, scans=None):
+def analyze_trimester(trimester, visits, profile=None, checklist=None, labs=None, scans=None, reports=None, psychometric_tests=None):
     """
     Performs detailed analysis for one trimester using vitals + labs +
     scans together, with severity taken from the already-computed
@@ -298,6 +471,8 @@ def analyze_trimester(trimester, visits, profile=None, checklist=None, labs=None
     visits = sorted(visits, key=lambda x: (x.gestational_week or 0, x.visit_date))
     labs = labs or []
     scans = scans or []
+    reports = reports or []
+    tests = psychometric_tests or []
 
     result = {
         "trimester": trimester,
@@ -313,12 +488,14 @@ def analyze_trimester(trimester, visits, profile=None, checklist=None, labs=None
         "weight_start": None,
         "weight_end": None,
         "weight_gain": None,
-        "charts": build_chart_data(visits),
+        "charts": build_chart_data(visits, reports),
         "timeline": build_timeline(visits, labs, scans),
+        "reports": reports,
+        "psychometric_tests": tests,
         "checklist": checklist,  # {"labs": [...], "scans": [...]} or None
     }
 
-    if not visits:
+    if not visits and not reports and not tests:
         result["status"] = "no_data"
         result["summary"] = "No prenatal visits recorded."
         if checklist:
@@ -364,12 +541,20 @@ def analyze_trimester(trimester, visits, profile=None, checklist=None, labs=None
         result["highlights"].append({"title": "Lab results this trimester", "value": str(len(labs))})
     if scans:
         result["highlights"].append({"title": "Scans this trimester", "value": str(len(scans))})
+    if reports:
+        result["highlights"].append({"title": "Uploaded reports this trimester", "value": str(len(reports))})
+    if tests:
+        latest_test = sorted(tests, key=lambda t: t.taken_at.date() if t.taken_at else date.min)[-1]
+        result["highlights"].append({
+            "title": "Latest wellbeing check",
+            "value": f"{PSYCHOMETRIC_LABELS.get(latest_test.test_type, latest_test.test_type)}: score {latest_test.total_score} ({latest_test.risk_level} risk)",
+        })
 
     # -------------------------------------------------------
-    # Real clinical flags -- vitals + labs + scans, merged and sorted
+    # Real clinical flags -- vitals + labs + scans + reports + wellbeing, merged and sorted
     # -------------------------------------------------------
-    flags = _visit_flags(visits) + _lab_flags(labs) + _scan_flags(scans)
-    flags.sort(key=lambda f: f["date"] or visits[0].visit_date)
+    flags = _visit_flags(visits) + _lab_flags(labs) + _scan_flags(scans) + _report_flags(reports) + _psychometric_flags(tests)
+    flags.sort(key=lambda f: f["date"] or (visits[0].visit_date if visits else date.min))
     result["flags"] = flags
 
     severe = [f for f in flags if f["severity"] == "severe"]
@@ -394,6 +579,8 @@ def analyze_trimester(trimester, visits, profile=None, checklist=None, labs=None
         result["recommendations"].append("Discuss the severe finding(s) below with your doctor as soon as possible.")
     elif moderate:
         result["recommendations"].append("Bring up the flagged item(s) below at your next visit.")
+    if any(f["source"] == "Wellbeing Test" and f["severity"] == "severe" for f in flags):
+        result["recommendations"].append("Your mental wellbeing check shows high risk. Please talk to your doctor or a counsellor soon.")
 
     # -------------------------------------------------------
     # Summary
@@ -512,10 +699,19 @@ def build_full_analysis(all_visits, profile=None, mother=None):
     so this doesn't hard-break other callers.
     """
     from apps.anc_clinical.models import LabResult, UltrasoundReport
+    from apps.pdf_insight.models import MedicalReport
+    from apps.psychometric.models import PsychometricTest
 
     visit_ids = [v.id for v in all_visits]
     all_labs = list(LabResult.objects.filter(visit_id__in=visit_ids).select_related("visit")) if visit_ids else []
     all_scans = list(UltrasoundReport.objects.filter(visit_id__in=visit_ids).select_related("visit")) if visit_ids else []
+    all_reports = []
+    all_tests = []
+    if mother is not None:
+        all_reports = list(
+            MedicalReport.objects.filter(user=mother, status=MedicalReport.Status.DONE)
+        )
+        all_tests = list(PsychometricTest.objects.filter(user=mother).order_by("taken_at"))
 
     buckets = defaultdict(list)
     for visit in all_visits:
@@ -536,12 +732,21 @@ def build_full_analysis(all_visits, profile=None, mother=None):
         t_ids = {v.id for v in t_visits}
         t_labs = [lr for lr in all_labs if lr.visit_id in t_ids]
         t_scans = [ur for ur in all_scans if ur.visit_id in t_ids]
+        t_reports = [r for r in all_reports if r.trimester == t]
+        t_tests = [
+            test for test in all_tests
+            if _test_trimester(test.taken_at, all_visits, profile) == t
+        ]
         trimester_results.append(
-            analyze_trimester(t, t_visits, profile, checklist=checklists.get(t), labs=t_labs, scans=t_scans)
+            analyze_trimester(
+                t, t_visits, profile, checklist=checklists.get(t),
+                labs=t_labs, scans=t_scans, reports=t_reports,
+                psychometric_tests=t_tests,
+            )
         )
 
     overall = build_overall_summary(trimester_results)
-    charts = build_chart_data(all_visits)
+    charts = build_chart_data(all_visits, all_reports)
     timeline = build_timeline(all_visits, all_labs, all_scans)
     progress = build_progress(profile, all_visits)
 
@@ -551,6 +756,8 @@ def build_full_analysis(all_visits, profile=None, mother=None):
         "trimesters": trimester_results,
         "timeline": timeline,
         "charts": charts,
+        "report_count": len(all_reports),
+        "psychometric_count": len(all_tests),
     }
 
 

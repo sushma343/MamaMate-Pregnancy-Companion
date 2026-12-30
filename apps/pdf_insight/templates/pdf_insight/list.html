@@ -24,6 +24,15 @@
                     <span class="text-xs text-gray-400">{{ report.uploaded_at|date:"M d, Y H:i" }}</span>
                 </div>
 
+                <div class="flex flex-wrap gap-2 mb-2">
+                    {% if report.trimester %}
+                        <span class="text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded">Trimester {{ report.trimester }}</span>
+                    {% endif %}
+                    {% if report.flagged_values %}
+                        <span class="text-xs bg-red-50 text-red-700 px-2 py-0.5 rounded">{{ report.flagged_values|length }} flagged</span>
+                    {% endif %}
+                </div>
+
                 {% if report.summary_text %}
                     <p class="text-sm text-gray-700 mb-2">{{ report.summary_text }}</p>
                 {% endif %}
@@ -32,7 +41,7 @@
                     <div class="flex flex-wrap gap-2 mt-2">
                         {% for flag in report.flagged_values %}
                             <span class="text-xs bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded">
-                                {{ flag.test }}: {{ flag.value }}{% if flag.note %} ({{ flag.note }}){% endif %}
+                                {{ flag.test }}: {{ flag.value }}{% if flag.status %} ({{ flag.status }}){% endif %}{% if flag.reference_range %} &middot; normal {{ flag.reference_range }}{% endif %}{% if flag.note %} &mdash; {{ flag.note }}{% endif %}
                             </span>
                         {% endfor %}
                     </div>

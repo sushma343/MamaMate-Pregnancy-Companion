@@ -18,9 +18,16 @@ def trimester_analysis_page(request):
     latest_visit = visits[-1] if visits else None
 
     narrative = None
-    if visits:
+    report_count = analysis.get("report_count", 0)
+    psychometric_count = analysis.get("psychometric_count", 0)
+    if visits or report_count or psychometric_count:
         cache, _ = TrimesterNarrativeCache.objects.get_or_create(user=request.user)
-        regenerate = cache.visit_count_at_generation != len(visits) or not cache.narrative_json
+        regenerate = (
+            cache.visit_count_at_generation != len(visits)
+            or cache.report_count_at_generation != report_count
+            or cache.psychometric_count_at_generation != psychometric_count
+            or not cache.narrative_json
+        )
 
         if regenerate:
             try:
@@ -40,6 +47,8 @@ def trimester_analysis_page(request):
                 parsed = json.loads(content)
                 cache.narrative_json = parsed
                 cache.visit_count_at_generation = len(visits)
+                cache.report_count_at_generation = report_count
+                cache.psychometric_count_at_generation = psychometric_count
                 cache.save()
                 narrative = parsed
             except Exception:
@@ -48,7 +57,7 @@ def trimester_analysis_page(request):
             narrative = cache.narrative_json
 
     context = {
-        "has_any_data": bool(visits),
+        "has_any_data": bool(visits or report_count or psychometric_count),
         "analysis": analysis,
         "overall": analysis["overall"],
         "progress": analysis["progress"],

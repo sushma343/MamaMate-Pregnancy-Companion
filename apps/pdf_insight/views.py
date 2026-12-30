@@ -17,6 +17,25 @@ from .report_chat import ask_about_reports
 logger = logging.getLogger(__name__)
 
 
+def _infer_trimester(user):
+    """Fallback when the report text has no gestational age."""
+    from apps.hospital_portal.models import PrenatalVisit
+
+    latest = (
+        PrenatalVisit.objects.filter(mother=user)
+        .order_by("-gestational_week", "-visit_date")
+        .first()
+    )
+    week = getattr(latest, "gestational_week", None)
+    if week is None:
+        return None
+    if week <= 13:
+        return 1
+    if week <= 27:
+        return 2
+    return 3
+
+
 @login_required
 def report_list_page(request):
     reports = MedicalReport.objects.filter(user=request.user)
@@ -42,6 +61,13 @@ def report_upload_page(request):
                 result = summarize_report(raw_text)
                 report.summary_text = result.get("summary", "")
                 report.flagged_values = result.get("flagged_values", [])
+                report.report_meta = {
+                    "report_type": result.get("report_type", ""),
+                    "gestational_age_weeks": result.get("gestational_age_weeks"),
+                    "key_findings": result.get("key_findings", []),
+                    "next_steps": result.get("next_steps", []),
+                }
+                report.trimester = result.get("trimester") or _infer_trimester(request.user)
                 report.status = MedicalReport.Status.DONE
             except Exception:
                 logger.exception("PDF summarization failed for report %s", report.id)
@@ -61,8 +87,10 @@ def report_upload_page(request):
                     all_chunks = text_chunks + value_lines
                     if all_chunks:
                         ingest_report_chunks(request.user.id, report.id, all_chunks)
-                except Exception:
-                    logger.exception("Failed to index report %s into vector store", report.id)
+                except Exception as exc:
+                    # The report is already saved and shown. Vector search is
+                    # optional; report chat falls back to plain text search.
+                    logger.info("Report %s saved; vector index skipped (%s)", report.id, exc)
 
                 messages.success(request, "Report uploaded, summarized, and ready for questions.")
             else:
@@ -82,8 +110,10 @@ def report_upload_page(request):
 @login_required
 def report_detail_page(request, pk):
     report = get_object_or_404(MedicalReport, pk=pk, user=request.user)
+    meta = report.report_meta or {}
     return render(request, "pdf_insight/detail.html", {
         "report": report,
+        "meta": meta,
         "header_title": "Health Reports",
         "header_subtitle": "View and manage your medical reports",
     })

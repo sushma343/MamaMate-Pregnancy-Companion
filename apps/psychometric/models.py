@@ -34,6 +34,19 @@ class PsychometricTest(models.Model):
         TestType.GAD7: {"moderate": 5, "high": 10},    # GAD-7 range 0-21
     }
 
+    # PSS-10 items 4, 5, 7, 8 (0-indexed: 3, 4, 6, 7) are worded positively
+    # and must be reverse-scored (4 - value).
+    PSS10_REVERSE_INDEXES = {3, 4, 6, 7}
+
+    def compute_total_score(self):
+        answers = [int(a) for a in (self.answers or [])]
+        if self.test_type == self.TestType.PSS10:
+            return sum(
+                (4 - value) if i in self.PSS10_REVERSE_INDEXES else value
+                for i, value in enumerate(answers)
+            )
+        return sum(answers)
+
     def compute_risk_level(self):
         cutoffs = self.CUTOFFS[self.test_type]
         if self.total_score >= cutoffs["high"]:
@@ -43,7 +56,7 @@ class PsychometricTest(models.Model):
         return self.RiskLevel.LOW
 
     def save(self, *args, **kwargs):
-        self.total_score = sum(self.answers)
+        self.total_score = self.compute_total_score()
         self.risk_level = self.compute_risk_level()
         super().save(*args, **kwargs)
 

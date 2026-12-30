@@ -16,6 +16,8 @@ class TrimesterNarrativeCache(models.Model):
         related_name="trimester_narrative_cache",
     )
     visit_count_at_generation = models.PositiveIntegerField(default=0)
+    report_count_at_generation = models.PositiveIntegerField(default=0)
+    psychometric_count_at_generation = models.PositiveIntegerField(default=0)
     narrative_text = models.TextField(blank=True)
     narrative_json = models.JSONField(null=True, blank=True)
     generated_at = models.DateTimeField(auto_now=True)

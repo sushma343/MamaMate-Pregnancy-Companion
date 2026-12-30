@@ -204,11 +204,12 @@
         </h2>
 
         <p class="text-gray-500 mt-1">
-            Perceived Stress Scale • {{ all_tests.0.taken_at|date:"F d, Y" }}
+            {% if latest_test %}{{ latest_test.get_test_type_display }} • {{ latest_test.taken_at|date:"F d, Y" }}{% else %}No assessment taken yet{% endif %}
         </p>
 
     </div>
 
+    {% if latest_test %}
     <div class="p-8 space-y-8">
 
         <!-- Score + Interpretation -->
@@ -222,23 +223,23 @@
                 </p>
 
                 <h2 class="text-5xl font-bold mt-2">
-                    {{ all_tests.0.total_score }}
+                    {{ latest_test.total_score }}
                 </h2>
 
                 <p class="text-lg text-gray-600">
-                    / 40
+                    / {{ latest_max_score }}
                 </p>
 
                 <span class="inline-flex mt-5 px-4 py-2 rounded-full
-                    {% if all_tests.0.risk_level == 'high' %}
+                    {% if latest_test.risk_level == 'high' %}
                         bg-red-100 text-red-700
-                    {% elif all_tests.0.risk_level == 'moderate' %}
+                    {% elif latest_test.risk_level == 'moderate' %}
                         bg-yellow-100 text-yellow-700
                     {% else %}
                         bg-green-100 text-green-700
                     {% endif %}
                 ">
-                    {{ all_tests.0.risk_level|title }} Risk
+                    {{ latest_test.risk_level|title }} Risk
                 </span>
 
             </div>
@@ -254,7 +255,7 @@
 
                     <p class="leading-7 text-gray-600">
 
-                        {{ all_tests.0.interpretation }}
+                        {{ latest_interpretation }}
 
                     </p>
 
@@ -328,13 +329,13 @@
 
                             <td class="px-5 py-4">
 
-                                {{ answer.question.text }}
+                                {{ answer.question }}
 
                             </td>
 
                             <td class="text-center font-semibold">
 
-                                {{ answer.score }}
+                                {{ answer.score }}<span class="block text-xs font-normal text-gray-400">{{ answer.label }}</span>
 
                             </td>
 
@@ -378,6 +379,11 @@
         </div>
 
     </div>
+    {% else %}
+    <div class="p-8 text-center text-gray-500">
+        No assessment yet. Take a test to see your report.
+    </div>
+    {% endif %}
 
 </div>
 <!-- ===================================================== -->
@@ -414,12 +420,17 @@
                     </p>
 
                     <h3 class="text-xl font-bold mt-2">
-                        Stable
+                        {% if latest_test %}{{ latest_test.risk_level|title }} risk{% else %}No test yet{% endif %}
                     </h3>
 
-                    <span class="inline-flex mt-4 px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm">
-                        🟢 Low Risk
+                    {% if latest_test %}
+                    <span class="inline-flex mt-4 px-3 py-1 rounded-full text-sm
+                        {% if latest_test.risk_level == 'high' %}bg-red-100 text-red-700
+                        {% elif latest_test.risk_level == 'moderate' %}bg-yellow-100 text-yellow-700
+                        {% else %}bg-green-100 text-green-700{% endif %}">
+                        {{ latest_test.risk_level|title }} risk
                     </span>
+                    {% endif %}
 
                 </div>
 
@@ -446,12 +457,14 @@
                     </p>
 
                     <h3 class="text-xl font-bold mt-2">
-                        Improving
+                        {% if trend %}{{ trend.label }}{% else %}Not enough data{% endif %}
                     </h3>
 
-                    <p class="text-green-600 mt-4 font-medium">
-                        ↓ 17 Points
+                    {% if trend %}
+                    <p class="mt-4 font-medium {% if trend.color == 'green' %}text-green-600{% elif trend.color == 'red' %}text-red-600{% else %}text-gray-500{% endif %}">
+                        {% if trend.diff < 0 %}&darr;{% elif trend.diff > 0 %}&uarr;{% endif %} {{ trend.abs_diff }} point{{ trend.abs_diff|pluralize }}
                     </p>
+                    {% endif %}
 
                 </div>
 
@@ -478,11 +491,11 @@
                     </p>
 
                     <h3 class="text-lg font-semibold mt-2">
-                        Stress Scale
+                        {{ most_label|default:"—" }}
                     </h3>
 
                     <p class="text-gray-500 mt-4">
-                        2 Assessments
+                        {{ most_count }} Assessment{{ most_count|pluralize }}
                     </p>
 
                 </div>
@@ -510,7 +523,7 @@
                     </p>
 
                     <h3 class="text-lg font-semibold mt-2">
-                        {{ all_tests.0.taken_at|date:"M d, Y" }}
+                        {% if latest_test %}{{ latest_test.taken_at|date:"M d, Y" }}{% else %}—{% endif %}
                     </h3>
 
                     <p class="text-gray-500 mt-4">
@@ -580,7 +593,7 @@ new Chart(document.getElementById("riskChart"),{
 
         datasets:[{
 
-            data:[5,2,1],
+            data:[{{ risk_counts.low }},{{ risk_counts.moderate }},{{ risk_counts.high }}],
 
             backgroundColor:[
                 "#22C55E",
@@ -614,13 +627,13 @@ new Chart(document.getElementById("monthlyChart"),{
 
     data:{
 
-        labels:["Jan","Feb","Mar","Apr","May","Jun"],
+        labels:{{ month_labels|safe }},
 
         datasets:[{
 
             label:"Assessments",
 
-            data:[2,4,3,5,2,6],
+            data:{{ month_counts|safe }},
 
             backgroundColor:"#E11D48",
 

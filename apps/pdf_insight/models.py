@@ -19,6 +19,12 @@ class MedicalReport(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     summary_text = models.TextField(blank=True)
     flagged_values = models.JSONField(default=list, blank=True)
+    # Extra structured detail: report_type, gestational_age_weeks,
+    # key_findings, next_steps. Kept as JSON so old rows still work.
+    report_meta = models.JSONField(default=dict, blank=True)
+    # Which trimester this report belongs to (1, 2, 3). Used by the
+    # trimester analysis page to show report findings there too.
+    trimester = models.PositiveSmallIntegerField(null=True, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

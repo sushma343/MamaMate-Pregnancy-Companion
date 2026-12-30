@@ -82,10 +82,11 @@ def dashboard(request):
         upcoming = [v.next_visit_date for v in visits if v.next_visit_date and v.next_visit_date >= date.today()]
         next_visit_date = min(upcoming) if upcoming else None
 
-        for result in build_full_analysis(visits):
-            for flag in result["flags"]:
-                if flag["severity"] in ("concern", "caution"):
-                    active_flags.append(flag)
+        analysis = build_full_analysis(visits, profile, mother=request.user)
+        for flag in analysis["overall"]["flags"]:
+            if flag["severity"] in ("severe", "moderate"):
+                active_flags.append(flag)
+        active_flags.sort(key=lambda f: 0 if f["severity"] == "severe" else 1)
     except Exception:
         pass
 
